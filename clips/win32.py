@@ -40,6 +40,7 @@ _sig(kernel32.GlobalSize, [wt.HGLOBAL], ctypes.c_size_t)
 _sig(kernel32.OpenProcess, [wt.DWORD, wt.BOOL, wt.DWORD], wt.HANDLE)
 _sig(kernel32.QueryFullProcessImageNameW, [wt.HANDLE, wt.DWORD, wt.LPWSTR, ctypes.POINTER(wt.DWORD)], wt.BOOL)
 _sig(kernel32.CloseHandle, [wt.HANDLE], wt.BOOL)
+_sig(kernel32.OpenMutexW, [wt.DWORD, wt.BOOL, wt.LPCWSTR], wt.HANDLE)
 _sig(dwmapi.DwmSetWindowAttribute, [wt.HWND, wt.DWORD, ctypes.c_void_p, wt.DWORD], ctypes.c_long)
 _sig(shell32.SetCurrentProcessExplicitAppUserModelID, [wt.LPCWSTR], ctypes.c_long)
 _sig(_version.GetFileVersionInfoSizeW, [wt.LPCWSTR, ctypes.POINTER(wt.DWORD)], wt.DWORD)
@@ -160,6 +161,15 @@ def clipboard_private():
                     kernel32.GlobalUnlock(h)
         finally:
             user32.CloseClipboard()
+    return False
+
+
+def ignore_requested():
+    """Another of our tools (Listen) is borrowing the clipboard for a moment and asked us not to record it."""
+    handle = kernel32.OpenMutexW(0x00100000, False, r"Local\ClipsIgnoreCopy")  # SYNCHRONIZE
+    if handle:
+        kernel32.CloseHandle(handle)
+        return True
     return False
 
 

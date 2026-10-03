@@ -66,7 +66,7 @@ class Monitor(QObject):
 
     def capture(self, retry=True):
         s = self.ctl.s
-        if s["paused"]:
+        if s["paused"] or win32.ignore_requested():
             return
         try:
             if win32.clipboard_private():  # password managers mark their copies this way
